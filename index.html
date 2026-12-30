@@ -1,0 +1,562 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú de juegos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        nexus: {
+                            bg: '#09090f',
+                            card: '#12121e',
+                            border: '#1f1f33',
+                            cyan: '#06b6d4',
+                            purple: '#a855f7',
+                            blue: '#3b82f6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #09090f; color: #f3f4f6; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #09090f; }
+        ::-webkit-scrollbar-thumb { background: #272742; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        .game-card:hover { box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.35), 0 0 15px rgba(168, 85, 247, 0.2); }
+        .hero-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-nexus-cyan/30 selection:text-nexus-cyan">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-nexus-bg/85 border-b border-nexus-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-nexus-cyan via-nexus-blue to-nexus-purple p-[2px] shadow-lg shadow-nexus-purple/20 group-hover:shadow-nexus-cyan/40 transition-shadow">
+                        <div class="w-full h-full bg-nexus-card rounded-[10px] flex items-center justify-center">
+                            <svg class="w-5 h-5 text-nexus-cyan group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="font-display font-bold text-xl md:text-2xl tracking-wide bg-gradient-to-r from-white via-cyan-100 to-purple-300 bg-clip-text text-transparent">
+                        Menú de <span class="text-nexus-cyan">juegos</span>
+                    </span>
+                </a>
+
+                <div class="hidden md:flex flex-1 max-w-lg relative group">
+                    <svg class="w-5 h-5 text-gray-400 group-focus-within:text-nexus-cyan absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Buscar juegos..." class="w-full bg-nexus-card/90 border border-nexus-border focus:border-nexus-cyan/70 focus:ring-2 focus:ring-nexus-cyan/20 rounded-xl py-2.5 pl-11 pr-4 text-sm text-white placeholder-gray-400 outline-none transition-all">
+                    <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1" title="Limpiar búsqueda">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button onclick="selectCategory('Favoritos')" id="headerFavBtn" class="relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-nexus-card hover:bg-nexus-border border border-nexus-border hover:border-pink-500/50 text-sm font-medium text-gray-200 transition-all" title="Ver mis juegos favoritos">
+                        <svg class="w-4 h-4 text-pink-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+                        <span class="hidden sm:inline">Favoritos</span>
+                        <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-pink-500/20 text-pink-400">0</span>
+                    </button>
+                </div>
+            </div>
+            <div class="pb-3 md:hidden relative">
+                <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="searchInputMobile" placeholder="Buscar juegos..." class="w-full bg-nexus-card border border-nexus-border focus:border-nexus-cyan rounded-xl py-2 pl-10 pr-4 text-sm text-white placeholder-gray-400 outline-none">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-8 md:space-y-10">
+
+        <!-- HERO (se muestra solo si hay juegos) -->
+        <section id="heroSection" class="hidden relative overflow-hidden rounded-3xl border border-nexus-border bg-gradient-to-br from-[#121226] via-[#0e1529] to-[#1a0f2e] hero-grid-bg shadow-2xl">
+            <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 bg-nexus-purple/25 rounded-full blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 bg-nexus-cyan/20 rounded-full blur-3xl"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-6 sm:p-10 lg:p-12 items-center">
+                <div class="lg:col-span-7 space-y-4 md:space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-cyan/15 border border-nexus-cyan/30 text-nexus-cyan text-xs font-semibold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-nexus-cyan animate-pulse"></span>
+                        Juego destacado
+                    </div>
+                    <h1 id="heroTitle" class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight"></h1>
+                    <p id="heroDesc" class="text-gray-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed"></p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-300 pt-1">
+                        <span id="heroRating" class="flex items-center gap-1.5 text-yellow-400 font-semibold"></span>
+                        <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+                        <span id="heroCategory"></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 pt-3">
+                        <button onclick="launchGameFromHero()" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-gradient-to-r from-nexus-cyan to-nexus-blue hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-nexus-cyan/25 hover:shadow-nexus-cyan/40 hover:-translate-y-0.5 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                            Jugar ahora
+                        </button>
+                        <button onclick="openHeroDetails()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-nexus-purple/50 text-white font-semibold text-sm sm:text-base backdrop-blur-md transition-all">
+                            <svg class="w-5 h-5 text-nexus-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Más información
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden lg:flex lg:col-span-5 justify-center items-center">
+                    <div id="heroVisual" class="relative w-full max-w-sm aspect-square rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-blue-600/20 to-purple-600/30 border border-white/10 flex items-center justify-center overflow-hidden shadow-2xl">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.25),transparent_70%)]"></div>
+                        <div id="heroVisualContent" class="relative z-10 text-cyan-300 drop-shadow-[0_0_25px_rgba(6,182,212,0.7)]"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTROS -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                    <span class="w-1.5 h-6 rounded-full bg-gradient-to-b from-nexus-cyan to-nexus-purple"></span>
+                    Catálogo
+                </h2>
+                <span id="resultsCount" class="text-sm text-gray-400 font-medium">Mostrando 0 juegos</span>
+            </div>
+            <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+        </section>
+
+        <!-- GRID -->
+        <section>
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6"></div>
+            <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-20 px-4 rounded-3xl bg-nexus-card/50 border border-dashed border-nexus-border">
+                <div class="w-16 h-16 rounded-2xl bg-nexus-border/50 flex items-center justify-center mb-4 text-gray-400">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">No hay juegos disponibles</h3>
+                <p class="text-sm text-gray-400 max-w-sm mb-5">Todavía no se agregaron juegos a este menú. Pronto vas a ver nuevos títulos acá.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-nexus-cyan/15 hover:bg-nexus-cyan/25 text-nexus-cyan font-semibold text-sm border border-nexus-cyan/30 transition-all">Recargar</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-auto border-t border-nexus-border bg-nexus-card/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-nexus-cyan to-nexus-purple flex items-center justify-center text-white font-bold text-xs">M</div>
+                    <span class="font-display font-bold text-lg text-white">Menú de <span class="text-nexus-cyan">juegos</span></span>
+                </div>
+                <p class="text-xs text-gray-500 text-center">Mis juegos en un solo lugar.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+        <div onclick="closeModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+        <div class="relative w-full max-w-2xl rounded-3xl bg-nexus-card border border-nexus-border shadow-2xl shadow-black/80 overflow-hidden animate-fade-in">
+            <div id="modalBanner" class="relative h-44 sm:h-52 flex items-center justify-center overflow-hidden bg-gradient-to-br from-cyan-600 via-blue-700 to-purple-800">
+                <div id="modalIcon" class="relative z-10 text-white/90 drop-shadow-2xl transform scale-125"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-nexus-card via-transparent to-black/20 pointer-events-none"></div>
+                <button onclick="closeModal()" class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-black/50 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md transition-all" aria-label="Cerrar modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <span id="modalBadge" class="absolute top-4 left-4 z-20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg"></span>
+            </div>
+            <div class="p-6 sm:p-8 space-y-6 -mt-6 relative z-10">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-nexus-cyan uppercase tracking-wider mb-1">
+                            <span id="modalCategory">Categoría</span>
+                            <span class="text-gray-600">&bull;</span>
+                            <span id="modalRating" class="text-yellow-400 flex items-center gap-1"></span>
+                        </div>
+                        <h3 id="modalTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-white">Título del Juego</h3>
+                    </div>
+                    <button id="modalFavBtn" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-nexus-border hover:border-pink-500/50 bg-nexus-bg/80 text-sm font-medium transition-all">
+                        <svg id="modalFavIcon" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        <span id="modalFavText">Favorito</span>
+                    </button>
+                </div>
+                <p id="modalDesc" class="text-gray-300 text-sm sm:text-base leading-relaxed"></p>
+                <div id="modalControlsWrap" class="p-4 rounded-2xl bg-nexus-bg/70 border border-nexus-border">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5">Controles sugeridos</h4>
+                    <div id="modalControls" class="flex flex-wrap gap-2 text-xs text-gray-300"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button id="launchGameBtn" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-nexus-cyan via-nexus-blue to-nexus-purple hover:opacity-95 text-white font-bold text-base shadow-lg shadow-nexus-purple/25 hover:shadow-nexus-cyan/40 transition-all">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                        Iniciar juego
+                    </button>
+                    <button onclick="closeModal()" class="px-6 py-3.5 rounded-xl bg-nexus-bg hover:bg-nexus-border border border-nexus-border text-gray-300 font-semibold text-sm transition-all">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        /**
+         * LISTA DE JUEGOS
+         * - thumbnail: ruta local (ej: "img/mi-juego.jpg") o URL de imagen. Dejalo "" si no tenés miniatura.
+         * - url: link al juego. Si está vacío o "#", el botón avisa que no hay link.
+         */
+        const GAMES_DATA = [
+            {
+                id: 1,
+                title: "Juego Sandbox",
+                category: "Sandbox",
+                rating: 5.0,
+                tag: "Nuevo",
+                tagColor: "bg-emerald-500 text-slate-950",
+                gradient: "from-emerald-600 via-teal-700 to-cyan-800",
+                thumbnail: "", // Poné acá la miniatura cuando la tengas (ej: "img/sandbox.jpg")
+                icon: `<svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>`,
+                description: "Un sandbox experimental para probar y jugar libremente.",
+                controls: ["WASD: Mover", "Mouse: Mirar / Interactuar", "Espacio: Acción"],
+                url: "https://federicopantalone.github.io/juego_sandbox/"
+            }
+        ];
+
+        let activeCategory = "Todos";
+        let searchQuery = "";
+        let favorites = JSON.parse(localStorage.getItem("menu_juegos_favorites")) || [];
+        let currentModalGameId = null;
+
+        const categoryBar = document.getElementById("categoryBar");
+        const gamesGrid = document.getElementById("gamesGrid");
+        const emptyState = document.getElementById("emptyState");
+        const resultsCount = document.getElementById("resultsCount");
+        const favCountBadge = document.getElementById("favCountBadge");
+        const searchInput = document.getElementById("searchInput");
+        const searchInputMobile = document.getElementById("searchInputMobile");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const gameModal = document.getElementById("gameModal");
+
+        function getCategories() {
+            const cats = Array.from(new Set(GAMES_DATA.map(g => g.category).filter(Boolean)));
+            return ["Todos", ...cats, "Favoritos"];
+        }
+
+        function init() {
+            renderHero();
+            renderCategories();
+            updateFavBadge();
+            renderGames();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            const handleSearch = (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                searchInput.value = e.target.value;
+                searchInputMobile.value = e.target.value;
+                clearSearchBtn.classList.toggle("hidden", !searchQuery);
+                renderGames();
+            };
+            searchInput.addEventListener("input", handleSearch);
+            searchInputMobile.addEventListener("input", handleSearch);
+            clearSearchBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                searchInputMobile.value = "";
+                searchQuery = "";
+                clearSearchBtn.classList.add("hidden");
+                renderGames();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !gameModal.classList.contains("hidden")) closeModal();
+            });
+        }
+
+        function renderHero() {
+            const hero = document.getElementById("heroSection");
+            if (!GAMES_DATA.length) { hero.classList.add("hidden"); return; }
+            const game = GAMES_DATA[0];
+            hero.classList.remove("hidden");
+            document.getElementById("heroTitle").textContent = game.title;
+            document.getElementById("heroDesc").textContent = game.description || "";
+            document.getElementById("heroCategory").textContent = game.category || "Juego";
+            document.getElementById("heroRating").innerHTML = `
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                ${(game.rating || 0).toFixed(1)} / 5.0`;
+            const visual = document.getElementById("heroVisualContent");
+            if (game.thumbnail) {
+                visual.innerHTML = `<img src="${escapeAttr(game.thumbnail)}" alt="${escapeAttr(game.title)}" class="absolute inset-0 w-full h-full object-cover">`;
+                visual.className = "absolute inset-0";
+            } else {
+                visual.className = "relative z-10 text-cyan-300 drop-shadow-[0_0_25px_rgba(6,182,212,0.7)]";
+                visual.innerHTML = game.icon || defaultIcon();
+            }
+        }
+
+        function openHeroDetails() {
+            if (GAMES_DATA.length) openModal(GAMES_DATA[0].id);
+        }
+
+        function renderCategories() {
+            const cats = getCategories();
+            if (!cats.includes(activeCategory)) activeCategory = "Todos";
+            categoryBar.innerHTML = cats.map(cat => {
+                const isActive = activeCategory === cat;
+                const activeClasses = isActive
+                    ? "bg-gradient-to-r from-nexus-cyan to-nexus-blue text-slate-950 font-bold shadow-lg shadow-nexus-cyan/25 border-transparent"
+                    : "bg-nexus-card hover:bg-nexus-border text-gray-300 border-nexus-border hover:border-nexus-cyan/40";
+                const iconHtml = cat === "Favoritos"
+                    ? `<svg class="w-4 h-4 ${isActive ? 'text-slate-950' : 'text-pink-500'}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>`
+                    : "";
+                return `<button onclick="selectCategory('${escapeAttr(cat)}')" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-sm transition-all ${activeClasses}">${iconHtml}${escapeHtml(cat)}</button>`;
+            }).join("");
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            renderCategories();
+            renderGames();
+            document.getElementById("categoryBar").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function resetFilters(event) {
+            if (event) event.preventDefault();
+            activeCategory = "Todos";
+            searchQuery = "";
+            searchInput.value = "";
+            searchInputMobile.value = "";
+            clearSearchBtn.classList.add("hidden");
+            renderCategories();
+            renderGames();
+        }
+
+        function renderGames() {
+            const filtered = GAMES_DATA.filter(game => {
+                const matchesCategory = activeCategory === "Todos" ||
+                    (activeCategory === "Favoritos" ? favorites.includes(game.id) : game.category === activeCategory);
+                const q = searchQuery;
+                const matchesSearch = !q ||
+                    (game.title || "").toLowerCase().includes(q) ||
+                    (game.category || "").toLowerCase().includes(q) ||
+                    (game.tag || "").toLowerCase().includes(q);
+                return matchesCategory && matchesSearch;
+            });
+
+            resultsCount.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'juego' : 'juegos'}`;
+
+            if (filtered.length === 0) {
+                gamesGrid.innerHTML = "";
+                gamesGrid.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+                emptyState.classList.add("flex");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+            gamesGrid.classList.remove("hidden");
+
+            gamesGrid.innerHTML = filtered.map((game, index) => {
+                const isFav = favorites.includes(game.id);
+                const thumb = game.thumbnail
+                    ? `<img src="${escapeAttr(game.thumbnail)}" alt="${escapeAttr(game.title)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                    : `<div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.18),transparent_55%)]"></div>
+                       <div class="text-white/90 group-hover:scale-110 transition-transform duration-300 drop-shadow-xl relative z-10">${game.icon || defaultIcon()}</div>`;
+                const badge = game.tag ? `<span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider shadow-md ${game.tagColor || 'bg-nexus-cyan text-slate-950'}">${escapeHtml(game.tag)}</span>` : '';
+                return `
+                    <article onclick="openModal(${game.id})" class="game-card group relative flex flex-col rounded-2xl bg-nexus-card border border-nexus-border hover:border-nexus-cyan/50 overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5 animate-fade-in" style="animation-delay: ${index * 35}ms">
+                        <div class="relative h-44 ${game.thumbnail ? 'bg-slate-800' : `bg-gradient-to-br ${game.gradient || 'from-slate-700 to-slate-900'}`} flex items-center justify-center overflow-hidden">
+                            ${thumb}
+                            ${badge}
+                            <button onclick="toggleFavorite(event, ${game.id})" class="absolute top-3 right-3 p-2 rounded-xl bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/10 transition-all z-10" title="${isFav ? 'Quitar de favoritos' : 'Añadir a favoritos'}">
+                                <svg class="w-4 h-4 transition-transform active:scale-125 ${isFav ? 'text-pink-500 fill-pink-500' : 'text-white/80 hover:text-pink-400'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                            </button>
+                            <div class="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                                <span class="px-4 py-2 rounded-xl bg-nexus-cyan text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">Ver detalles</span>
+                            </div>
+                        </div>
+                        <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-xs font-medium text-nexus-cyan">${escapeHtml(game.category || 'Juego')}</span>
+                                    <span class="flex items-center gap-1 text-xs font-bold text-yellow-400">
+                                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                        ${(game.rating || 0).toFixed(1)}
+                                    </span>
+                                </div>
+                                <h3 class="font-bold text-white text-base leading-snug group-hover:text-nexus-cyan transition-colors line-clamp-1">${escapeHtml(game.title)}</h3>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+        function toggleFavorite(event, gameId) {
+            if (event) event.stopPropagation();
+            const game = GAMES_DATA.find(g => g.id === gameId);
+            if (!game) return;
+            const idx = favorites.indexOf(gameId);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast(`"${game.title}" eliminado de favoritos.`, "info");
+            } else {
+                favorites.push(gameId);
+                showToast(`"${game.title}" guardado en favoritos.`, "success");
+            }
+            localStorage.setItem("menu_juegos_favorites", JSON.stringify(favorites));
+            updateFavBadge();
+            renderGames();
+            if (currentModalGameId === gameId) updateModalFavButton(gameId);
+        }
+
+        function updateFavBadge() { favCountBadge.textContent = favorites.length; }
+
+        function openModal(gameId) {
+            const game = GAMES_DATA.find(g => g.id === gameId);
+            if (!game) return;
+            currentModalGameId = gameId;
+
+            const banner = document.getElementById("modalBanner");
+            if (game.thumbnail) {
+                banner.className = "relative h-44 sm:h-52 flex items-center justify-center overflow-hidden bg-slate-800";
+                banner.style.backgroundImage = `url('${game.thumbnail.replace(/'/g, "\\'")}')`;
+                banner.style.backgroundSize = "cover";
+                banner.style.backgroundPosition = "center";
+                document.getElementById("modalIcon").innerHTML = "";
+            } else {
+                banner.style.backgroundImage = "";
+                banner.className = `relative h-44 sm:h-52 flex items-center justify-center overflow-hidden bg-gradient-to-br ${game.gradient || 'from-cyan-600 via-blue-700 to-purple-800'}`;
+                document.getElementById("modalIcon").innerHTML = game.icon || defaultIcon();
+            }
+
+            document.getElementById("modalTitle").textContent = game.title;
+            document.getElementById("modalCategory").textContent = game.category || "Juego";
+            document.getElementById("modalDesc").textContent = game.description || "";
+
+            const badgeEl = document.getElementById("modalBadge");
+            if (game.tag) {
+                badgeEl.textContent = game.tag;
+                badgeEl.className = `absolute top-4 left-4 z-20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg ${game.tagColor || 'bg-nexus-cyan text-slate-950'}`;
+                badgeEl.classList.remove("hidden");
+            } else {
+                badgeEl.classList.add("hidden");
+            }
+
+            document.getElementById("modalRating").innerHTML = `
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                ${(game.rating || 0).toFixed(1)} / 5.0`;
+
+            const controls = Array.isArray(game.controls) ? game.controls : [];
+            const controlsWrap = document.getElementById("modalControlsWrap");
+            if (controls.length) {
+                controlsWrap.classList.remove("hidden");
+                document.getElementById("modalControls").innerHTML = controls.map(ctrl => `<span class="px-3 py-1.5 rounded-lg bg-nexus-card border border-nexus-border font-medium">${escapeHtml(ctrl)}</span>`).join("");
+            } else {
+                controlsWrap.classList.add("hidden");
+                document.getElementById("modalControls").innerHTML = "";
+            }
+
+            updateModalFavButton(gameId);
+            document.getElementById("modalFavBtn").onclick = () => toggleFavorite(null, gameId);
+            document.getElementById("launchGameBtn").onclick = () => launchGame(game);
+
+            gameModal.classList.remove("hidden");
+            gameModal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+        }
+
+        function updateModalFavButton(gameId) {
+            const isFav = favorites.includes(gameId);
+            const icon = document.getElementById("modalFavIcon");
+            const text = document.getElementById("modalFavText");
+            const btn = document.getElementById("modalFavBtn");
+            if (isFav) {
+                icon.className = "w-5 h-5 text-pink-500 fill-pink-500";
+                icon.setAttribute("fill", "currentColor");
+                text.textContent = "En favoritos";
+                btn.classList.add("border-pink-500/50", "text-pink-400");
+            } else {
+                icon.className = "w-5 h-5 text-gray-400";
+                icon.setAttribute("fill", "none");
+                text.textContent = "Favorito";
+                btn.classList.remove("border-pink-500/50", "text-pink-400");
+            }
+        }
+
+        function closeModal() {
+            gameModal.classList.add("hidden");
+            gameModal.classList.remove("flex");
+            document.body.style.overflow = "";
+            currentModalGameId = null;
+            const banner = document.getElementById("modalBanner");
+            banner.style.backgroundImage = "";
+        }
+
+        function launchGameFromHero() { if (GAMES_DATA.length) launchGame(GAMES_DATA[0]); }
+
+        function launchGame(game) {
+            if (game.url && game.url !== "#") {
+                showToast(`Abriendo "${game.title}"...`, "success");
+                window.open(game.url, "_blank", "noopener,noreferrer");
+            } else {
+                showToast(`"${game.title}" todavía no tiene un link configurado.`, "warning");
+            }
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const styles = {
+                success: "border-emerald-500/40 bg-slate-900/95 text-emerald-300",
+                warning: "border-nexus-cyan/40 bg-slate-900/95 text-cyan-200",
+                info: "border-nexus-purple/40 bg-slate-900/95 text-purple-200"
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${type === 'success' ? 'bg-emerald-400' : type === 'warning' ? 'bg-nexus-cyan' : 'bg-nexus-purple'}"></span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                toast.style.transition = "all 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function defaultIcon() {
+            return '<svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        function escapeAttr(str) {
+            return String(str ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        init();
+    </script>
+</body>
+</html>
