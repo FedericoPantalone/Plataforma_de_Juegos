@@ -8,5 +8,5 @@ Plataforma web con mi catálogo de juegos.
 
 ## Juegos incluidos
 
-- [Juego Sandbox](https://juego-sandbox.pages.dev/)
-- [Juego de Zombies](https://juego-zombies.pages.dev/)
+- [Sandbox](https://juego-sandbox.pages.dev/)
+- [Zombies](https://juego-zombies.pages.dev/)
