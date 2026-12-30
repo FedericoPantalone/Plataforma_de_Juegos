@@ -1,10 +1,10 @@
-﻿# Menú de juegos
+﻿# Mis Juegos
 
 Plataforma web con mi catálogo de juegos.
 
 ## Acceder a la plataforma
 
-👉 **[Abrir Menú de juegos](https://federicopantalone.github.io/Plataforma_de_Juegos/)**
+👉 **[Abrir Mis Juegos](https://federicopantalone.github.io/Plataforma_de_Juegos/)**
 
 ## Juegos incluidos
 
