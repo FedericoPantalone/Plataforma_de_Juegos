@@ -9,3 +9,4 @@ Plataforma web con mi catálogo de juegos.
 ## Juegos incluidos
 
 - [Juego Sandbox](https://federicopantalone.github.io/juego_sandbox/)
+- [Juego de Zombies](https://juego-zombies.pages.dev/)
