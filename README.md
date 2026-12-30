@@ -4,7 +4,7 @@ Plataforma web con mi catálogo de juegos.
 
 ## Acceder a la plataforma
 
-👉 **[Abrir Mis Juegos](https://federicopantalone.github.io/Plataforma_de_Juegos/)**
+👉 **[Abrir Mis Juegos](https://plataforma-de-juegos.pages.dev/)**
 
 ## Juegos incluidos
 
