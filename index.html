@@ -59,9 +59,11 @@
                 <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 group shrink-0">
                     <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-nexus-cyan via-nexus-blue to-nexus-purple p-[2px] shadow-lg shadow-nexus-purple/20 group-hover:shadow-nexus-cyan/40 transition-shadow">
                         <div class="w-full h-full bg-nexus-card rounded-[10px] flex items-center justify-center">
-                            <svg class="w-5 h-5 text-nexus-cyan group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <svg class="w-5 h-5 text-nexus-cyan group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="12" cy="7" r="3"/>
+                                <path d="M12 10v4"/>
+                                <rect x="4.5" y="14" width="15" height="6" rx="2.5"/>
+                                <path d="M8 17h.01M16 17h.01"/>
                             </svg>
                         </div>
                     </div>
@@ -164,7 +166,14 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="flex flex-col md:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-nexus-cyan to-nexus-purple flex items-center justify-center text-white font-bold text-xs">M</div>
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-nexus-cyan to-nexus-purple flex items-center justify-center text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <circle cx="12" cy="7" r="3"/>
+                            <path d="M12 10v4"/>
+                            <rect x="4.5" y="14" width="15" height="6" rx="2.5"/>
+                            <path d="M8 17h.01M16 17h.01"/>
+                        </svg>
+                    </div>
                     <span class="font-display font-bold text-lg text-white">Mis <span class="text-nexus-cyan">Juegos</span></span>
                 </div>
                 <p class="text-xs text-gray-500 text-center">Mis juegos en un solo lugar.</p>
@@ -215,7 +224,34 @@
         </div>
     </div>
 
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- AYUDA / ACERCA DE -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+        <div onclick="closeHelp()" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+        <div class="relative w-full max-w-md rounded-3xl bg-nexus-card border border-nexus-border shadow-2xl shadow-black/80 overflow-hidden animate-fade-in">
+            <div class="relative h-28 flex items-center justify-center overflow-hidden bg-gradient-to-br from-nexus-cyan/20 via-nexus-blue/20 to-nexus-purple/30">
+                <div class="relative z-10 text-nexus-cyan drop-shadow-[0_0_20px_rgba(6,182,212,0.6)]">
+                    <svg class="w-14 h-14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <circle cx="12" cy="7" r="3"/>
+                        <path d="M12 10v4"/>
+                        <rect x="4.5" y="14" width="15" height="6" rx="2.5"/>
+                        <path d="M8 17h.01M16 17h.01"/>
+                    </svg>
+                </div>
+                <button onclick="closeHelp()" class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-black/50 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md transition-all" aria-label="Cerrar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 sm:p-8 space-y-6 text-center">
+                <h3 class="font-display text-xl font-bold text-white">Sobre <span class="text-nexus-cyan">Mis Juegos</span></h3>
+                <p class="text-gray-300 text-sm sm:text-base leading-relaxed">Hola! soy Fede y si estás leyendo esto es porque tenés mucha curiosidad. Creé este espacio para organizar un poco los juegos que he realizado en mi github. Espero que te gusten!</p>
+                <button onclick="closeHelp()" class="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-nexus-cyan via-nexus-blue to-nexus-purple hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-nexus-purple/25 transition-all">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="openHelp()" class="fixed bottom-5 right-5 z-50 w-11 h-11 rounded-xl bg-nexus-card hover:bg-nexus-border border border-nexus-border hover:border-nexus-cyan text-nexus-cyan font-display font-bold text-xl shadow-lg shadow-black/50 transition-all hover:-translate-y-0.5" title="Acerca de Mis Juegos" aria-label="Acerca de Mis Juegos">?</button>
+
+    <div id="toastContainer" class="fixed bottom-20 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
         /**
@@ -300,7 +336,10 @@
                 renderGames();
             });
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && !gameModal.classList.contains("hidden")) closeModal();
+                if (e.key !== "Escape") return;
+                const helpModal = document.getElementById("helpModal");
+                if (!helpModal.classList.contains("hidden")) closeHelp();
+                else if (!gameModal.classList.contains("hidden")) closeModal();
             });
         }
 
@@ -522,6 +561,20 @@
             currentModalGameId = null;
             const banner = document.getElementById("modalBanner");
             banner.style.backgroundImage = "";
+        }
+
+        function openHelp() {
+            const helpModal = document.getElementById("helpModal");
+            helpModal.classList.remove("hidden");
+            helpModal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeHelp() {
+            const helpModal = document.getElementById("helpModal");
+            helpModal.classList.add("hidden");
+            helpModal.classList.remove("flex");
+            if (gameModal.classList.contains("hidden")) document.body.style.overflow = "";
         }
 
         function launchGameFromHero() { if (GAMES_DATA.length) launchGame(GAMES_DATA[0]); }
